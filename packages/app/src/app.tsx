@@ -48,6 +48,8 @@ import { useCheckServerHealth } from "./utils/server-health"
 
 const Home = lazy(() => import("@/pages/home"))
 const Session = lazy(() => import("@/pages/session"))
+const MarketingEdit = lazy(() => import("@/pages/marketing/edit"))
+const MarketingNew = lazy(() => import("@/pages/marketing/new"))
 const Loading = () => <div class="size-full" />
 
 const HomeRoute = () => (
@@ -60,6 +62,22 @@ const SessionRoute = () => (
   <SessionProviders>
     <Suspense fallback={<Loading />}>
       <Session />
+    </Suspense>
+  </SessionProviders>
+)
+
+const MarketingEditRoute = () => (
+  <SessionProviders>
+    <Suspense fallback={<Loading />}>
+      <MarketingEdit />
+    </Suspense>
+  </SessionProviders>
+)
+
+const MarketingNewRoute = () => (
+  <SessionProviders>
+    <Suspense fallback={<Loading />}>
+      <MarketingNew />
     </Suspense>
   </SessionProviders>
 )
@@ -284,6 +302,8 @@ export function AppInterface(props: {
               <Route path="/" component={HomeRoute} />
               <Route path="/:dir" component={DirectoryLayout}>
                 <Route path="/" component={SessionIndexRoute} />
+                <Route path="/marketing/new" component={MarketingNewRoute} />
+                <Route path="/marketing/edit" component={MarketingEditRoute} />
                 <Route path="/session/:id?" component={SessionRoute} />
               </Route>
             </Dynamic>

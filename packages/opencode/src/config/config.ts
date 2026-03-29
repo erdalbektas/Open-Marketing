@@ -1222,6 +1222,39 @@ export namespace Config {
             .describe("Timeout in milliseconds for model context protocol (MCP) requests"),
         })
         .optional(),
+      video: z
+        .object({
+          defaultProvider: z.string().optional().describe("Default video generation provider"),
+          defaultModel: z.string().optional().describe("Default video model"),
+          aspectRatio: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4"]).optional().describe("Default aspect ratio"),
+          resolution: z.enum(["480p", "720p", "1080p", "4k"]).optional().describe("Default resolution"),
+          continuity: z.boolean().optional().describe("Enable continuity between shots"),
+          transitionMode: z.enum(["auto", "manual"]).optional().describe("Transition mode: auto or manual"),
+          imageProvider: z.string().optional().describe("Default image generation provider"),
+        })
+        .optional()
+        .describe("Video generation configuration"),
+      videoProvider: z
+        .record(
+          z.string(),
+          z.object({
+            name: z.string().optional(),
+            env: z.array(z.string()).optional(),
+            options: z.record(z.string(), z.any()).optional(),
+            capabilities: z
+              .object({
+                imageGeneration: z.boolean().optional(),
+                videoGeneration: z.boolean().optional(),
+                maxDuration: z.number().optional(),
+                aspectRatios: z.array(z.string()).optional(),
+                imageModels: z.record(z.string(), z.string()).optional(),
+                videoModels: z.record(z.string(), z.string()).optional(),
+              })
+              .optional(),
+          }),
+        )
+        .optional()
+        .describe("Video provider API keys and configuration"),
     })
     .strict()
     .meta({

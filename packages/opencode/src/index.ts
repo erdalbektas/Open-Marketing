@@ -30,6 +30,18 @@ import { WebCommand } from "./cli/cmd/web"
 import { PrCommand } from "./cli/cmd/pr"
 import { SessionCommand } from "./cli/cmd/session"
 import { DbCommand } from "./cli/cmd/db"
+import {
+  VideoCommand,
+  VideoListCommand,
+  VideoStatusCommand,
+  VideoProvidersCommand,
+  VideoRunCommand,
+  VideoContinueCommand,
+  VideoFFmpegCommand,
+  VideoWatchCommand,
+  VideoExportCommand,
+  VideoExportPresetsCommand,
+} from "./cli/cmd/video"
 import path from "path"
 import { Global } from "./global"
 import { JsonMigration } from "./storage/json-migration"
@@ -150,6 +162,16 @@ let cli = yargs(hideBin(process.argv))
   .command(PrCommand)
   .command(SessionCommand)
   .command(DbCommand)
+  .command(VideoCommand)
+  .command(VideoListCommand)
+  .command(VideoStatusCommand)
+  .command(VideoProvidersCommand)
+  .command(VideoRunCommand)
+  .command(VideoContinueCommand)
+  .command(VideoFFmpegCommand)
+  .command(VideoWatchCommand)
+  .command(VideoExportCommand)
+  .command(VideoExportPresetsCommand)
 
 if (Installation.isLocal()) {
   cli = cli.command(WorkspaceServeCommand)

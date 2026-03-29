@@ -4,6 +4,14 @@
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.
 - Prefer automation: execute requested actions without confirmation unless blocked by missing info or safety/irreversibility.
 
+## Video Agent Requirements
+
+- **FFmpeg**: Required for video processing (concatenation, trimming, frame extraction, audio)
+  - macOS: `brew install ffmpeg`
+  - Linux: `sudo apt install ffmpeg`
+  - Windows: `winget install ffmpeg` or download from ffmpeg.org
+- Check availability with `openvideo video ffmpeg`
+
 ## Style Guide
 
 ### General Principles

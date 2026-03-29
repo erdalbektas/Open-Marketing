@@ -1,5 +1,5 @@
 import { useSync } from "@tui/context/sync"
-import { createMemo, For, Show, Switch, Match } from "solid-js"
+import { createMemo, For, Show, Switch, Match, createSignal, onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useTheme } from "../../context/theme"
 import { Locale } from "@/util/locale"
@@ -11,6 +11,7 @@ import { useKeybind } from "../../context/keybind"
 import { useDirectory } from "../../context/directory"
 import { useKV } from "../../context/kv"
 import { TodoItem } from "../../component/todo-item"
+import { VideoStorage } from "@/video/storage"
 
 export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
   const sync = useSync()
@@ -62,6 +63,21 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
 
   const directory = useDirectory()
   const kv = useKV()
+
+  const [videoProject, setVideoProject] = createSignal<VideoStorage.Project | null>(null)
+  const [videoExpanded, setVideoExpanded] = createSignal(true)
+
+  onMount(async () => {
+    const videoDir = path.join(directory(), ".openvideo", "projects")
+    try {
+      const projects = await VideoStorage.list()
+      if (projects.length > 0) {
+        setVideoProject(projects[0])
+      }
+    } catch (e) {
+      // No video projects yet
+    }
+  })
 
   const hasProviders = createMemo(() =>
     sync.data.provider.some((x) => x.id !== "opencode" || Object.values(x.models).some((y) => y.cost?.input !== 0)),
@@ -263,6 +279,53 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                       )
                     }}
                   </For>
+                </Show>
+              </box>
+            </Show>
+
+            <Show when={videoProject()}>
+              <box>
+                <box flexDirection="row" gap={1} onMouseDown={() => setVideoExpanded(!videoExpanded())}>
+                  <text fg={theme.text}>{videoExpanded() ? "▼" : "▶"}</text>
+                  <text fg={theme.text}>
+                    <b>🎬 Video</b>
+                  </text>
+                </box>
+                <Show when={videoExpanded() && videoProject()}>
+                  {(project) => (
+                    <box paddingLeft={2} flexDirection="column" gap={1}>
+                      <text fg={theme.textMuted}>{project().title}</text>
+                      <text fg={theme.text}>
+                        Phase: <span style={{ color: theme.warning }}>{project().mode}</span>
+                      </text>
+                      <text fg={theme.text}>Shots: {project().shots.length}</text>
+                      <text fg={theme.text}>Fragments: {project().fragments.length}</text>
+                      <Show when={project().shots.length > 0}>
+                        <box flexDirection="row" gap={1} flexWrap="wrap">
+                          <For each={project().shots.slice(0, 10)}>
+                            {(shot) => (
+                              <text
+                                fg={
+                                  shot.status === "completed"
+                                    ? theme.success
+                                    : shot.status === "generating"
+                                      ? theme.warning
+                                      : shot.status === "failed"
+                                        ? theme.error
+                                        : theme.textMuted
+                                }
+                              >
+                                •
+                              </text>
+                            )}
+                          </For>
+                          <Show when={project().shots.length > 10}>
+                            <text fg={theme.textMuted}>+{project().shots.length - 10}</text>
+                          </Show>
+                        </box>
+                      </Show>
+                    </box>
+                  )}
                 </Show>
               </box>
             </Show>
